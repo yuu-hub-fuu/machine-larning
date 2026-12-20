@@ -1,0 +1,961 @@
+% !TEX program = xelatex
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=2.4cm,top=2.5cm,bottom=2.5cm]{geometry}
+\usepackage{xeCJK}
+\usepackage{fontspec}
+\usepackage{amsmath,amssymb,bm}
+\usepackage{booktabs,multirow,array,tabularx}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{caption}
+\usepackage{enumitem}
+\usepackage{listings}
+\usepackage{indentfirst}
+\usepackage[hidelinks,bookmarksnumbered=true]{hyperref}
+
+% 字体配置（Windows 标准中文印刷字体）
+\setmainfont{Times New Roman}
+\setsansfont{Arial}
+\setCJKmainfont[BoldFont=SimHei,ItalicFont=KaiTi]{SimSun}
+\setCJKsansfont{SimHei}
+\setCJKmonofont{FangSong}
+\newCJKfontfamily\heiti{SimHei}
+\newCJKfontfamily\kaishu{KaiTi}
+\renewcommand{\contentsname}{目\quad 录}
+\renewcommand{\refname}{参考文献}
+\renewcommand{\figurename}{图}
+\renewcommand{\tablename}{表}
+
+\definecolor{PrimaryBlue}{HTML}{1F3A5F}
+\definecolor{SubGray}{HTML}{4A5568}
+\definecolor{RuleGray}{HTML}{CBD5E1}
+\definecolor{CodeBg}{HTML}{F8FAFC}
+\definecolor{CodeBorder}{HTML}{D8E0EA}
+
+% 段落与行距
+\setlength{\parindent}{2em}
+\setlength{\parskip}{0.28em}
+\linespread{1.30}
+\setlength{\emergencystretch}{1.8em}
+
+% 标题格式
+\titleformat{\section}{\large\bfseries\heiti\color{PrimaryBlue}}{\thesection}{0.6em}{}
+  [\vspace{-0.45em}\textcolor{RuleGray}{\rule{\textwidth}{0.6pt}}]
+\titleformat{\subsection}{\normalsize\bfseries\heiti\color{PrimaryBlue}}{\thesubsection}{0.5em}{}
+\titleformat{\subsubsection}{\normalsize\bfseries\heiti}{\thesubsubsection}{0.45em}{}
+\titlespacing*{\section}{0pt}{1.15em}{0.45em}
+\titlespacing*{\subsection}{0pt}{0.75em}{0.28em}
+\titlespacing*{\subsubsection}{0pt}{0.5em}{0.18em}
+
+% 图表标题与列表
+\captionsetup{font={small,rm},labelfont={bf,color=PrimaryBlue},labelsep=quad,skip=5pt}
+\renewcommand{\arraystretch}{1.18}
+\setlist[itemize]{leftmargin=1.8em,itemsep=0.18em,topsep=0.25em,parsep=0pt}
+\setlist[enumerate]{leftmargin=2.0em,itemsep=0.18em,topsep=0.25em,parsep=0pt}
+
+% 简洁白底代码块样式
+\lstset{
+  basicstyle=\ttfamily\footnotesize,
+  backgroundcolor=\color{CodeBg},
+  frame=single,
+  rulecolor=\color{CodeBorder},
+  breaklines=true,
+  columns=fullflexible,
+  keepspaces=true,
+  xleftmargin=0.6em,
+  xrightmargin=0.6em,
+  aboveskip=0.5em,
+  belowskip=0.5em
+}
+
+% 页眉页脚
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{SubGray} 《机器学习》课程项目报告}
+\fancyhead[R]{\small\color{SubGray} 基于打破语义捷径与共享因果聚合的文档级事件因果识别（ACES）}
+\fancyfoot[C]{\small\color{SubGray} \thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+
+\graphicspath{{figs/}}
+
+\begin{document}
+
+% ==================== 传统学术纯白封面 ====================
+\begin{titlepage}
+  \centering
+  \vspace*{1.8cm}
+  {\Large\heiti 东\ 北\ 大\ 学}\\[0.5em]
+  {\large\color{SubGray} 《机器学习》课程数据分析与建模项目报告}
+
+  \vspace{2.4cm}
+  \noindent\textcolor{PrimaryBlue}{\rule{0.92\textwidth}{1.2pt}}\\[1.1em]
+  {\fontsize{20pt}{28pt}\selectfont\bfseries\heiti\color{PrimaryBlue}
+    打破表面词捷径与利用共享因果信息：\\[0.25em]
+    文档级事件因果识别框架 ACES 的设计与实验}\\[0.9em]
+  {\normalsize\color{SubGray}
+    Data, Method and Analysis: An Attempt on Document-level Event Causality Identification}\\[0.8em]
+  \noindent\textcolor{PrimaryBlue}{\rule{0.92\textwidth}{1.2pt}}
+
+  \vspace{3.0cm}
+  \begin{tabular}{@{}r@{\hspace{1.0em}}l@{}}
+    \textbf{\heiti 课程名称}： & 机器学习 \\[0.7em]
+    \textbf{\heiti 任课教师}： & 曹鹏\quad 郝晓阳 \\[0.7em]
+    \textbf{\heiti 学生姓名}： & \underline{\hspace{12em}} \\[0.7em]
+    \textbf{\heiti 学生学号}： & \underline{\hspace{12em}} \\[0.7em]
+    \textbf{\heiti 所在学院}： & \underline{\hspace{12em}} \\[0.7em]
+    \textbf{\heiti 专业班级}： & \underline{\hspace{12em}} \\[0.7em]
+    \textbf{\heiti 代码仓库}： & \texttt{https://github.com/{\color{SubGray}<your-username>}/ACES-ECI} \\[0.7em]
+    \textbf{\heiti 提交日期}： & 2026 年 12 月 20 日
+  \end{tabular}
+
+  \vfill
+  {\small\color{SubGray} 东北大学 \quad 2026 年秋季学期}
+\end{titlepage}
+
+% ==================== 摘要与目录 ====================
+\pagenumbering{roman}
+\setcounter{page}{1}
+
+\begin{center}
+  {\Large\bfseries\heiti\color{PrimaryBlue} 摘\quad 要}
+\end{center}
+\vspace{0.3em}
+
+文档级事件因果识别（Document-level Event Causality Identification, DECI）的任务是从一篇完整文档中判断任意两个事件提及之间是否存在因果关系。在主流语料中，超过三分之二的因果正例跨越多个句子，而且往往没有显式因果连接词。现有方法大多采用事件图神经网络加预训练语言模型，但跨句 F1 长期比句内 F1 低 10 个百分点左右，遇到训练集中没出现过的词对时性能下降明显。
+
+我们按数据、方法、分析三个层面开展工作，提出并验证了框架 ACES。全文围绕两项观察展开。第一，受语料规模和词频偏置影响，普通微调模型容易学到表面词层面的捷径：在 ESL 折 2 上，只用训练集触发词对的历史因果比例、完全不看上下文，测试集 ROC-AUC 就可以达到 77.2\%，导致模型在未见词对和逆向先验样本上大面积失效。第二，同一篇文档中指向同一抽象事件对的多个共指提及对共享完全相同的因果标签，其中句内显式强信号提及对与跨句隐式弱信号提及对构成一对很不均衡的样本；以往方法只把共指当作静态图边，这一信息在特征平滑过程中被浪费了。
+
+在数据层面，我们统计了新闻域 ESL 与维基域 MAVEN-ERE 在跨句比例、共指密度和词元多样性上的差异，发现 ESL 中 74.4\% 的事件只出现一次（即单提及），自然共指本身很稀疏；为此我们用大语言模型做了一次离线改写，在保持因果标签不变的前提下替换表面词汇，并与词典同义替换（EDA-SR）做了对照。在方法层面，ACES 分两个阶段：第一阶段（LE-PES）用 Cloze Prompt 编码事件对，并用带 stop-gradient 的单向 KL 一致性损失，把同一事件对组内的平行提及对拉向组内置信度最高的强信号，在表示层面削弱表面词捷径；第二阶段先在 Logit 空间用局部因果子图（SEAL）与多关系语义图（AUX）过滤证据，再通过句内加权幂平均聚合（Transfer）与残差保留，把干净的强信号传给跨句弱信号。在分析层面，ACES 在 ESL 测试集上取得 69.30\% $\pm$ 0.81\% 的总体 F1，跨句 F1 为 68.78\%，比 NCHM+ 与 SVRECI 高 6.88 个百分点；未见词对 F1 提升 6.19 个百分点，逆向先验召回率提升 10.2 个百分点，Fisher 判别比提升为原来的 3.14 倍。我们还在 MAVEN-ERE 上做了跨域迁移实验，在没有人工共标的条件下测试了自动共指的软权重迁移，按信号强弱分层统计了收益与误报代价，并逐个分析了 8 条真实新闻文本的预测变化。
+
+\vspace{0.5em}
+\noindent\textbf{关键词：}事件因果识别；语义捷径；事件共指；因果保持改写；一致性学习；图神经网络
+
+\vspace{0.4em}
+\noindent\textbf{代码开源地址：}\texttt{https://github.com/{\color{SubGray}<your-username>}/ACES-ECI}
+
+\newpage
+\tableofcontents
+\newpage
+
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+% ==================== 一、研究背景与核心动机 ====================
+\section{研究背景与核心动机}
+
+\subsection{研究背景}
+
+从非结构化文本中识别事件之间的因果关系（Event Causality Identification, ECI）是事件知识图谱构建、金融风险传导监测与应急态势推演的基础环节。与只处理单句内显式因果连接词（如 \emph{because}、\emph{lead to}）的句内识别不同，真实新闻报道与百科文档中的因果关系大多跨越多个句子甚至多个段落。在 EventStoryLine（ESL）语料中，跨句因果正例占全部因果正例的 68.5\%；在 MAVEN-ERE 语料中这一比例为 75.1\%。
+
+近年来出现了 RichGCN\cite{phu2021richgcn}、ERGO\cite{chen2022ergo}、CHEER\cite{chen2023cheer}、iLIF\cite{liu2024ilif}、DiffusECI\cite{man2024diffus} 与 NCHM\cite{xiang2025nchm} 等一批基线模型，但文档级 ECI 仍有两个问题没有解决：
+\begin{enumerate}
+  \item \textbf{句内与跨句之间存在约 10 个百分点的差距}：主流模型在 ESL 上的句内 F1 可以达到 68\%--72\%，跨句 F1 却普遍停在 59\%--62\%，跨句部分成为拖累整体指标的主要短板。
+  \item \textbf{模型在未见词对和反常规语境下不稳}：当测试集中出现训练集未见过的触发词对，或高频共现词对在当前语境下的因果标签与训练时相反，微调模型的准确率会明显下降。
+\end{enumerate}
+
+\subsection{任务形式化定义与事件对组}
+
+给定一篇文档 $D = \{s_1, s_2, \dots, s_L\}$ 以及其中已标注的事件提及集合 $\mathcal{M} = \{m_1, m_2, \dots, m_N\}$，文档级事件因果识别要对每个候选事件提及对 $(m_i, m_j)$（$i \neq j$）预测因果概率 $p_{ij} \in [0, 1]$，并给出二值判定 $\hat{y}_{ij} \in \{0, 1\}$。
+
+若两个事件提及指向现实世界中的同一个抽象事件，则称它们互为\textbf{事件共指（Event Coreference）}。设文档中共有 $K$ 个互不相交的抽象事件簇 $\{\mathcal{C}_1, \mathcal{C}_2, \dots, \mathcal{C}_K\}$，每个提及 $m_i$ 只属于一个事件簇，记为 $c(m_i) \in \{1,\dots,K\}$。对任意一对不同抽象事件 $(\mathcal{C}_a, \mathcal{C}_b)$（$a \neq b$），两个共指簇的笛卡尔积构成一个\textbf{平行事件提及对组（Event-Pair Group）}：
+\begin{equation}
+  \mathcal{G}_{ab} = \bigl\{(m_i, m_j) \mid m_i \in \mathcal{C}_a,\; m_j \in \mathcal{C}_b\bigr\}.
+\end{equation}
+因果关系是抽象事件之间的属性，因此同一组 $\mathcal{G}_{ab}$ 内的所有提及对\textbf{共享同一个因果标签} $y_{ab} \in \{0, 1\}$。若 $|\mathcal{C}_a| = |\mathcal{C}_b| = 1$，该组只含一个提及对，称为\textbf{单提及事件对（Singleton）}；否则称为\textbf{多提及共指事件对组}。
+
+\subsection{两项核心观察}
+
+基于对 ESL 语料的数据统计和错误分析，我们得到两项观察，它们也是 ACES 全部设计的出发点。
+
+\subsubsection{观察一：模型依赖表面词捷径（Shortcut Learning）}
+
+事件因果标注成本很高，主流新闻语料规模都不大（ESL 只有 258 篇文档），词汇覆盖有限。在标准二元交叉熵监督下，深度网络倾向于拟合更省力的统计规律：直接记忆触发词表面词元（如 \emph{earthquake} 与 \emph{killed}、\emph{Death} 与 \emph{guilty}）或局部高频词（如 \emph{after}）的先验共现频率，而不是理解当前语篇中的逻辑关系。第~\ref{sec:shortcut} 节的诊断显示，只用训练集中触发词对的历史因果比例、完全不读上下文文本，在测试集上就能取得 77.2\% 的 ROC-AUC。这种捷径一方面使模型在 59.1\% 的未见词对上泛化不足，另一方面使其面对高频共现的非因果困难负例时产生大量误报。
+
+\subsubsection{观察二：共指提及对共享因果信息，强弱信号不对称}
+
+在同一篇新闻报道中，记者通常先在标题或导语里用精炼动词概括核心事件，再在正文中换用同义说法展开细节。图~\ref{fig:motivating_v28} 以海底光缆故障报道为例，给出了“只看单个提及”与“按事件组织”两种视角的差别：同一个抽象因果对（“光缆故障”$\rightarrow$“经济损失”）在句内可能以显式强信号出现，而它的跨句共指组合却可能相隔数句、没有任何显式连接词，属于弱因果信号。
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.95\textwidth]{figure_v28_zh.pdf}
+  \caption{同一抽象事件对的共指提及对共享因果标签，句内强信号与跨句弱信号之间可以互补。}
+  \label{fig:motivating_v28}
+\end{figure}
+
+这种情况在本地 ESL 语料中很常见。以真实新闻文档 \texttt{8\_1}（希腊雅典 Marfin 银行纵火案）为例，文中相隔四句的两处叙述如下：
+\begin{quote}\small\itshape
+  \textbf{[S1 标题]} Three \textbf{killed} as rioters \textbf{bomb} Greek bank.\\
+  \textbf{[S5 正文]} Police said two women and one man \textbf{died} at a branch of the Marfin bank which \textbf{caught fire} after hooded youths broke a window and hurled petrol bombs inside.
+\end{quote}
+S1 的 \emph{killed} 与 S5 的 \emph{died} 是同一“三人遇难”事件的两个不同词元提及。句内提及对 \emph{(died, caught fire)} 处在同一个定语从句里，语境信息完整，属于强因果信号；跨句提及对 \emph{(killed, caught fire)} 相隔四句，中间没有显式因果连接词，属于弱因果信号。二者属于同一事件对组 $\mathcal{G}_{ab}$，标签相同。
+
+以往的文档图模型（如 RichGCN、CHEER、NCHM）大多只把共指当作异质图中的一种普通边，在多层图卷积中与句法边、共句边一起做平均，结果强信号的置信度在隐空间中被平滑掉，无法直接传给跨句弱信号。因此我们的做法分两步：\textbf{先用因果保持改写与一致性训练打破表面词捷径，把强信号和单提及样本的判别力练起来；再在多源图过滤之后，通过组内加权幂平均聚合把干净的强信号传给跨句弱信号}。
+
+% ==================== 二、数据层面 ====================
+\section{数据层面：语料统计、真实样本与离线改写}
+
+\subsection{数据集与统计对比}
+
+为检验模型在“高共指新闻语篇”和“低共指维基综述”两种数据分布下的表现，我们选用两个公开基准：主基准为 \textbf{EventStoryLine v0.9 (ESL)}\cite{caselli2017esl}，跨域验证基准为 \textbf{MAVEN-ERE}\cite{wang2022maven}。表~\ref{tab:dataset_stats} 是直接从本地预处理数据文件统计得到的指标，图~\ref{fig:dataset_domain} 给出了两者的域差异。
+
+\begin{table}[htbp]
+  \centering
+  \caption{EventStoryLine 与 MAVEN-ERE 数据统计对比}
+  \label{tab:dataset_stats}
+  \footnotesize\setlength{\tabcolsep}{4.2pt}
+  \begin{tabular}{@{}lrr@{}}
+    \toprule
+    \textbf{统计维度} & \textbf{EventStoryLine (ESL v0.9)} & \textbf{MAVEN-ERE（本地划分）} \\
+    \midrule
+    文本体裁与领域 & 突发新闻多源报道（22 主题） & 英文维基百科历史与社会词条 \\
+    文档总数 & 258 & 3,480（训练 2,913 / 验证 567） \\
+    事件提及总数 & 5,334 & 约 90,000+ \\
+    句内 / 跨句正例占比 & 31.5\% / 68.5\%（1,770 / 3,855） & 24.9\% / 75.1\% \\
+    候选对整体正例率（测试） & 约 9.1\% & 4.44\% \\
+    处于多提及共指簇的提及占比 & \textbf{35.3\%} & \textbf{11.4\%} \\
+    多提及抽象事件占比 & \textbf{17.0\%}（单提及 83.0\%） & \textbf{3.6\%}（单提及 96.4\%） \\
+    至少一端触达共指簇的因果正例 & \textbf{86.5\%} & \textbf{41.2\%} \\
+    共指对中不同词元（跨词）比例 & \textbf{56.0\%} & 34.7\% \\
+    共指对中相同词元（同词复现）比例 & 28.7\% & \textbf{60.7\%} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.96\textwidth]{proj_dataset_domain.pdf}
+  \caption{两个语料的域特征对比：（a）句内与跨句因果正例构成；（b）共指覆盖密度与共指词元多样性。}
+  \label{fig:dataset_domain}
+\end{figure}
+
+表~\ref{tab:dataset_stats} 与图~\ref{fig:dataset_domain} 给出两项直接影响建模选择的特征：
+\begin{enumerate}
+  \item \textbf{新闻域共指多且多为跨词，维基域共指稀疏且多为同词重复}：ESL 中有 86.5\% 的因果正例至少一端事件在文档内存在共指提及，且 56.0\% 的共指对使用了不同触发词元（如 \emph{killed} 与 \emph{died}、\emph{nabs} 与 \emph{apprehending}），这为跨词一致性学习提供了条件。MAVEN-ERE 中只有 3.6\% 的事件有多个提及，且 60.7\% 的共指是同一个词原样重复，因此依赖自然共指的聚合收益在维基域会明显减少，单提及样本的编码质量更能决定上限。
+  \item \textbf{正例率低于 10\%，需要控制先验偏移}：两个语料测试集的正例率都在 10\% 以下（MAVEN-ERE 仅 4.44\%）。若训练阶段对负例做重度下采样，模型输出的概率会整体偏高，第~\ref{sec:maven} 节给出了量化结果。
+\end{enumerate}
+
+\subsection{真实文本样本}
+
+为了看清不同域中跨句隐式因果与共指的实际形态，我们从本地数据集中抽取四条原句：
+\begin{itemize}
+  \item \textbf{ESL 文档 \texttt{3\_1}（德州重刑犯持枪越狱案，跨 5 句隐式因果）}：
+  \begin{quote}\small\itshape
+    \textbf{[S1]} Arcade Joseph Comeaux Jr, Prison Inmate, Pulls Gun On And Handcuffs Guards, \textbf{Runs} Away.\\
+    \textbf{[S6]} He was serving a life \textbf{sentence} after being \textbf{convicted} in June 1998 of aggravated sexual assault out of Brazos County, located northwest of Houston.
+  \end{quote}
+  句内 \emph{(sentence, convicted)} 有介词 \emph{after} 直接锚定；跨 5 句的 \emph{(Runs, convicted)} 没有任何显式连接词，模型需要判断“因重罪被定罪服刑”是“夺枪越狱”的背景前提（\texttt{PRECONDITION}）。
+  \item \textbf{ESL 文档 \texttt{19\_1}（布鲁克林抗议骚乱报道，隐式背景触发）}：
+  \begin{quote}\small\itshape
+    \textbf{[S1]} Brooklyn Neighborhood Is ``A Powder Keg'' After Teen \textbf{Killed} By Police.\\
+    \textbf{[S4]} On Monday a group of about 130 people were \textbf{marching} toward the 67th Police Precinct station when about two dozen young protesters splintered off --- drawing riot police --- and trashed a Rite Aid.
+  \end{quote}
+  S1 的 \emph{Killed} 与 S4 的 \emph{marching} 在字面上没有直接因果联系，需要依靠“警察枪击少年 $\rightarrow$ 民众到警局游行抗议”的背景知识推断。
+  \item \textbf{MAVEN-ERE 文档 \texttt{ab70a3e4}（维基法制词条，跨句稀疏共指）}：
+  \begin{quote}\small\itshape
+    \textbf{[S11]} A coroner's jury in 2000 returned a \textbf{verdict} that Alder was unlawfully killed.\\
+    \textbf{[S12]} In 2002 five police officers went on \textbf{trial} charged with Alder's manslaughter and misconduct in public office, but were acquitted on the orders of the judge.
+  \end{quote}
+  词条按年份罗列事实（2000 年验尸裁决 \emph{verdict} $\rightarrow$ 2002 年警员受审 \emph{trial}），没有因果连词，也不重复叙述同一事件。
+  \item \textbf{MAVEN-ERE 文档 \texttt{0371bbf1}（维基人物词条，同词复现共指）}：
+  \begin{quote}\small\itshape
+    \textbf{[S11]} Leigh's \textbf{murder} \textbf{received} considerable attention in the media.\\
+    \textbf{[S13]} The media coverage of the \textbf{murder} has been cited as an example of blaming the victim.
+  \end{quote}
+  两句使用相同的 \emph{murder} 指同一事件，正好对应 MAVEN-ERE 中 60.7\% 的同词共指。这类样本对摆脱表面词捷径的帮助有限。
+\end{itemize}
+
+\subsection{单提及占比 74.4\% 的诊断}
+
+统计 ESL 训练集的全部事件提及对后，我们发现一个容易被忽略的问题：虽然 86.5\% 的因果正例至少一端触达共指簇，但就全体候选提及对而言，\textbf{74.4\% 的提及对、83.0\% 的抽象事件属于单提及（Singleton）}，文档内既没有其他共指表述，也没有换词复述。
+
+也就是说，如果只依靠原文中自然存在的共指簇施加一致性约束，超过七成的训练样本没有可对比的“平行换词版本”，模型在这些样本上仍会退回去记触发词。要解决这一点，必须从数据层面补出“同义不同词”的平行样本。
+
+\subsection{离线 LLM 因果保持改写}
+
+我们设计了一套\textbf{离线因果保持改写（LLM Causal-Preserving Rewriting）}流程，原则是：\textbf{保持原句的事件集合与因果标签不变，只替换触发词、同义短语和局部句式}。处理分三步：
+\begin{enumerate}
+  \item \textbf{句级受控改写}：只对训练集文档做离线改写（验证集与测试集保持原文）。对含事件提及的训练句，把带编号的事件跨度标给离线大语言模型，要求它改写成自然流畅的等价英文，并尽量为每个标注事件换用语义等价的新触发词（如 \emph{killed} $\rightarrow$ \emph{died}，\emph{checked into} $\rightarrow$ \emph{entered}，\emph{foils} $\rightarrow$ \emph{thwarts}），同时保留事件编号映射。
+  \item \textbf{跨度重定位与校验}：解析改写结果中的编号标记，重新计算每个事件在新句中的起止词元索引，并做三项自动校验：（1）事件数量与原句一致，没有遗漏或新增；（2）句子长度与语法合法，剔除截断或重复输出；（3）通过校验的改写事件沿用原事件的事件簇编号 $c(m)$，训练时自然并入同一事件对组 $\mathcal{G}_{ab}$。
+  \item \textbf{构造统一训练视图}：原本孤立的单提及样本获得“原句 + 换词改写”的平行对，已有自然共指的样本则多了词汇变化。
+\end{enumerate}
+
+\subsection{与词典替换（EDA-SR）的对比}
+
+一个自然的问题是：能否用零成本的词典同义替换（如保护触发词和专有名词的受限 EDA-SR）代替 LLM 改写？我们构建了同规模的受限 EDA-SR 增强集（\texttt{database\_eda\_equal}），与 LLM 改写集（\texttt{database\_llmaug}）对比。
+
+\begin{table}[htbp]
+  \centering
+  \caption{受限词典替换（EDA-SR）与离线 LLM 改写的对比（ESL 训练集）}
+  \label{tab:rewrite_cmp}
+  \footnotesize\setlength{\tabcolsep}{4.2pt}
+  \begin{tabular}{@{}lcccc@{}}
+    \toprule
+    \textbf{增强方式} & \textbf{触发词替换率} & \textbf{语境保真度} & \textbf{第一阶段总体 F1 (\%)} & \textbf{相对基线} \\
+    \midrule
+    无增强（原始训练数据） & 0.0\% & 原始文本 & 63.39 & -- \\
+    受限词典替换（EDA-SR） & 0.0\%（保护触发词） & 人名、数词常被错换 & 63.82 & +0.43 \\
+    离线 LLM 因果保持改写 & \textbf{高比例同义换词} & 流畅、因果不变 & \textbf{65.25} & \textbf{+1.86} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+下面三组句级对照直接显示了无语境词典替换的问题：
+\begin{itemize}
+  \item \textbf{样本 1（ESL 文档 \texttt{1\_21}，\texttt{PRECONDITION}）}：
+  \begin{itemize}
+    \item \emph{原文}：``Lindsay Lohan has \textbf{checked into} a rehab facility to \textbf{comply} with her sentence in a misdemeanor driving case, but her arrival there was not without drama.''
+    \item \emph{LLM 改写}：``Lindsay Lohan \textbf{entered} a rehab center to \textbf{fulfill} the terms of her punishment for a minor driving offense, yet her coming was fraught with turmoil.''（两个触发词同步换成 \emph{entered / fulfill}，因果逻辑不变）
+    \item \emph{EDA-SR}：``Lindsay \textbf{Arhat} has checked into a rehab facility to comply...''（不看语境，把姓氏 \emph{Lohan} 换成佛教词 \emph{Arhat}，两个触发词一个也没换）
+  \end{itemize}
+  \item \textbf{样本 2（ESL 文档 \texttt{8\_1}，\texttt{FALLING\_ACTION}）}：
+  \begin{itemize}
+    \item \emph{原文}：``Three \textbf{killed} as rioters \textbf{bomb} Greek bank.''
+    \item \emph{LLM 改写}：``Three \textbf{died} when rioters \textbf{firebombed} a Greek bank.''
+    \item \emph{EDA-SR}：``\textbf{Trine} killed as rioters bomb Greek bank.''（把数词 \emph{Three} 换成占星术语 \emph{Trine}）
+  \end{itemize}
+  \item \textbf{样本 3（ESL 文档 \texttt{12\_3}，\texttt{FALLING\_ACTION}）}：
+  \begin{itemize}
+    \item \emph{原文}：``Indian Navy \textbf{foils} attack in Gulf of Aden, \textbf{nabs} 26 pirates.''
+    \item \emph{LLM 改写}：``Indian Navy \textbf{thwarts} attack in Gulf of Aden, \textbf{captures} 26 pirates.''
+    \item \emph{EDA-SR}：保护专有名词与触发词后整句没有变化，起不到打破词面捷径的作用。
+  \end{itemize}
+\end{itemize}
+
+由此可见，要打破表面词捷径，\textbf{触发词和上下文必须一起做语义保真的重述}，这是无语境词典替换做不到的。
+
+% ==================== 三、方法层面 ====================
+\section{方法：ACES 两阶段架构}
+
+\subsection{总体结构}
+
+按照“先把表示练好、再过滤与聚合”的思路，\textbf{ACES（Alignment and Coreference-Enhanced Evidence Synthesis）}由两个阶段组成，整体结构见图~\ref{fig:aces_framework}。
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{aces_framework_zh.pdf}
+  \caption{ACES 两阶段框架：（a）第一阶段（LE-PES）用离线因果保持改写与 Cloze Prompt 编码，通过单向 stop-gradient KL 一致性损失削弱表面词捷径；（b）第二阶段冻结第一阶段编码器，用局部因果子图（SEAL）与多关系语义图（AUX）过滤证据，再经共指组内加权幂平均聚合（Transfer）输出预测。}
+  \label{fig:aces_framework}
+\end{figure}
+
+两阶段分开的原因很直接：第一阶段端到端微调大参数量预训练语言模型（RoBERTa-large），借助改写平行视图与跨提及一致性约束调整隐空间，消除表面词偏差；第二阶段冻结第一阶段编码器并缓存基础打分与节点表示，只训练轻量的图神经网络，在概率层面完成组内聚合。这样既避免了全文档图卷积反传到大编码器带来的显存开销和过拟合，也保证了“先过滤误报、后恢复漏报”的顺序可解释。
+
+\subsection{第一阶段：Prompt 编码与一致性学习（LE-PES）}
+
+\subsubsection{Cloze Prompt 编码与基础打分}
+
+给定包含提及对 $(m_i, m_j)$ 的局部上下文 $X_{ij}$（句内取所在单句，跨句取两事件所在句子拼接），我们在文本末尾附加 Cloze Prompt 模板：
+\begin{quote}\small
+  \texttt{[CLS]} $X_{ij}$ \texttt{[SEP]} \texttt{In this context,} $\langle m_i \rangle$ \texttt{is} \texttt{[MASK]} \texttt{to} $\langle m_j \rangle$. \texttt{[SEP]}
+\end{quote}
+其中 $\langle m_i \rangle$、$\langle m_j \rangle$ 为两个提及的文本片段。序列送入 RoBERTa 编码器后，我们取两类特征：
+\begin{enumerate}
+  \item \textbf{MLM 因果 Logit}：取 \texttt{[MASK]} 位置的隐藏状态，经预训练 MLM 输出头映射到因果正负词表，得到 $\mathbf{z}^{\mathrm{mlm}}_{ij} \in \mathbb{R}^2$；
+  \item \textbf{提及交互表示}：取两个触发词跨度的平均池化向量 $\mathbf{h}_i, \mathbf{h}_j$ 与 \texttt{[MASK]} 隐向量 $\mathbf{h}_{\mathrm{mask}}$，拼接成事件对表示 $\mathbf{e}_{ij} = [\mathbf{h}_i;\, \mathbf{h}_j;\, \mathbf{h}_i \odot \mathbf{h}_j;\, \mathbf{h}_{\mathrm{mask}}]$，经一层 MLP 后与 $\mathbf{z}^{\mathrm{mlm}}_{ij}$ 融合，得到第一阶段因果 Logit $z^{(1)}_{ij}$ 及概率：
+  \begin{equation}
+    p^{(1)}_{ij} = \sigma\!\left(z^{(1)}_{ij}\right) = \frac{1}{1 + \exp\!\left(-z^{(1)}_{ij}\right)}.
+  \end{equation}
+\end{enumerate}
+
+基础监督采用类别平衡的二元交叉熵：
+\begin{equation}
+  \mathcal{L}_{\mathrm{sup}} = -\frac{1}{|\mathcal{B}|}\sum_{(i,j)\in\mathcal{B}} \Bigl[ y_{ij}\log p^{(1)}_{ij} + (1 - y_{ij})\log\!\bigl(1 - p^{(1)}_{ij}\bigr) \Bigr].
+\end{equation}
+
+\subsubsection{单向 stop-gradient KL 一致性损失}
+
+引入改写样本与自然共指分组后，同一抽象事件对 $(\mathcal{C}_a, \mathcal{C}_b)$ 对应的组 $\mathcal{G}_{ab}$ 内部包含多个词汇表述不同、句距不同的提及对。组内各样本的信息量差别很大，如果直接做双向对称一致性，信息不足的跨句弱信号会把句内强信号的正确分布带偏。
+
+因此，LE-PES 在每个非单提及组 $\mathcal{G}_{ab}$（$|\mathcal{G}_{ab}| \ge 2$）内，先选出对真值置信度最高的\textbf{锚点（Anchor）}作为教师分布：
+\begin{equation}
+  (i^*, j^*) = \arg\max_{(u,v)\in \mathcal{G}_{ab}} \Bigl[ y_{ab}\,p^{(1)}_{uv} + (1 - y_{ab})\bigl(1 - p^{(1)}_{uv}\bigr) \Bigr].
+\end{equation}
+记锚点分布为 $q^* = \mathrm{sg}\bigl(\mathrm{Bern}(p^{(1)}_{i^* j^*})\bigr)$，其中 $\mathrm{sg}(\cdot)$ 为\textbf{停止梯度}算子，用于阻断梯度流向教师端。对组内其余提及对 $(u, v) \in \mathcal{G}_{ab} \setminus \{(i^*, j^*)\}$ 施加单向 KL 对齐：
+\begin{equation}
+  \mathcal{L}_{\mathrm{cons}} = \frac{1}{|\mathcal{G}^+|} \sum_{\mathcal{G}_{ab} \in \mathcal{G}^+} \frac{1}{|\mathcal{G}_{ab}| - 1} \sum_{(u,v) \in \mathcal{G}_{ab} \setminus \{(i^*,j^*)\}} D_{\mathrm{KL}}\!\Bigl(\mathrm{sg}\bigl(P^*_{ab}\bigr) \,\big\|\, P^{(1)}_{uv}\Bigr),
+\end{equation}
+其中 $\mathcal{G}^+$ 为当前批次中大小 $\ge 2$ 的事件对组集合，二元 KL 散度为：
+\begin{equation}
+  D_{\mathrm{KL}}(q \,\|\, p) = q \log \frac{q}{p} + (1 - q)\log \frac{1 - q}{1 - p}.
+\end{equation}
+第一阶段总目标为：
+\begin{equation}
+  \mathcal{L}_{\mathrm{Stage1}} = \mathcal{L}_{\mathrm{sup}} + \beta\,\mathcal{L}_{\mathrm{cons}},
+\end{equation}
+$\beta > 0$ 控制一致性正则的强度。这一项对不同样本起两种作用：\textbf{对自然共指弱信号}，它把句内强信号的预测分布蒸馏到跨句表示上；\textbf{对改写平行对}，由于原文与改写句的触发词元完全不同，单向一致性要求编码器对词形保持不变，从表示层面削弱表面词捷径。
+
+\subsection{第二阶段：多源证据过滤（SEAL + AUX）}
+
+如果直接把第一阶段的输出送入组内聚合，会有明显风险：组内只要出现一个高置信误报，强信号主导的聚合就会把这个高分沿共指关系扩散到整组。因此第二阶段在聚合之前先做\textbf{多源证据过滤}：
+
+\begin{enumerate}
+  \item \textbf{局部因果子图分支（SEAL）}：用第一阶段基础打分高于阈值的候选边构建文档级初步因果邻接图。对每个待判事件对 $(m_i, m_j)$，抽取其 $k$-跳封闭子图 $\mathcal{S}_{ij}$，并为子图内每个节点 $v$ 计算\textbf{双半径节点标签（DRNL）}\cite{zhang2018seal}：
+  \begin{equation}
+    f_{\mathrm{DRNL}}(v) = 1 + \min(d_i, d_j) + \frac{d}{2}\left(\frac{d}{2} + (d \bmod 2) - 1\right), \quad d = d_i + d_j,
+  \end{equation}
+  其中 $d_i, d_j$ 为节点 $v$ 到 $m_i, m_j$ 的最短路径距离（规定 $f_{\mathrm{DRNL}}(m_i)=f_{\mathrm{DRNL}}(m_j)=1$）。DRNL 把“是否存在中间桥接事件构成 $m_i \rightarrow m_k \rightarrow m_j$ 传递链”这类拓扑信息编码为结构嵌入，经图卷积与池化后输出局部结构证据 $z^{\mathrm{SEAL}}_{ij}$。
+  \item \textbf{文档级多关系语义图分支（AUX）}：以全文档事件提及为节点构建异质关系图，包含句内共现边、相邻句语篇边、语义相似度边以及可选的共指边，用关系图卷积（R-GCN）聚合文档级上下文，再经双线性交互分类头输出语义证据 $z^{\mathrm{AUX}}_{ij}$。
+\end{enumerate}
+
+小样本上可学习门控容易过拟合，因此我们直接在 Logit 空间做等权融合：
+\begin{equation}
+  z^{\mathrm{fused}}_{ij} = \frac{1}{3}\Bigl(z^{\mathrm{BASE}}_{ij} + z^{\mathrm{SEAL}}_{ij} + z^{\mathrm{AUX}}_{ij}\Bigr), \qquad
+  p^{\mathrm{fused}}_{ij} = \sigma\!\left(z^{\mathrm{fused}}_{ij}\right).
+\end{equation}
+只有当局部文本语义、因果传递结构与文档全局语义三者一致时，高置信正例才被保留；孤立的局部虚假高分会被两路图证据压低，从而在聚合前提高精确率。
+
+\subsection{组内加权幂平均聚合与残差保留（Transfer）}
+
+得到过滤后的概率 $p^{\mathrm{fused}}_{ij}$ 后，进入共享因果迁移（Transfer）步骤。对一个事件对组 $\mathcal{G}_{ab}$，问题是如何把组内少数“高置信句内强信号”传给“低置信跨句弱信号”：
+\begin{itemize}
+  \item 用算术平均时，若一个大组里有 1 个句内强信号（0.95）和 8 个跨句弱信号（0.15），均值会被拉到 0.24，强信号被淹没；
+  \item 用硬最大值（$\max$）时，对单个异常误报过于敏感，也没有梯度。
+\end{itemize}
+
+因此我们采用\textbf{句内加权幂平均聚合}。对组内每个提及对 $(u, v) \in \mathcal{G}_{ab}$，设权重 $w_{uv} = \alpha > 1$（同句）或 $w_{uv} = 1$（跨句），组级概率为：
+\begin{equation}
+  \bar{p}_{ab} = \left( \frac{\sum_{(u,v)\in \mathcal{G}_{ab}} w_{uv}\,\bigl(p^{\mathrm{fused}}_{uv}\bigr)^r}{\sum_{(u,v)\in \mathcal{G}_{ab}} w_{uv}} \right)^{\!\frac{1}{r}},
+\end{equation}
+其中 $r \ge 1$ 为幂次。再用混合系数 $\lambda \in [0, 1]$ 与个体概率插值，保留残差：
+\begin{equation}
+  \hat{p}_{ij} = \lambda\,\bar{p}_{ab} + (1 - \lambda)\,p^{\mathrm{fused}}_{ij}.
+\end{equation}
+
+这一形式有四条性质：
+\begin{enumerate}
+  \item \textbf{单提及恒等}：$|\mathcal{G}_{ab}| = 1$ 时 $\bar{p}_{ab} = p^{\mathrm{fused}}_{ij}$，$\hat{p}_{ij} = p^{\mathrm{fused}}_{ij}$，对占多数的单提及样本没有影响；
+  \item \textbf{介于均值与最大值之间}：$r=1$ 时退化为加权算术平均，$r \to \infty$ 时趋近 $\max$；取 $r=6$ 既能避免弱信号淹没强信号，又保持可微；
+  \item \textbf{向句内强信号倾斜}：$\alpha > 1$（默认 $\alpha=4$）给语境更清晰的句内提及对更高权重，符合“句内向跨句迁移”的方向；
+  \item \textbf{残差防扩散}：$\lambda = 0.8$ 时保留 20\% 的个体概率，组内有轻微噪声时仍有个体纠偏的余地。
+\end{enumerate}
+
+实际部署中往往没有人工共指标注，只有外部共指系统给出的连续概率 $q(m_i, m_k) \in [0, 1]$。此时上式可直接推广为\textbf{软权重聚合（Soft Transfer）}：用联合共指置信度 $s_{ij, uv} = q(m_i, m_u)\cdot q(m_j, m_v)$ 代替硬分组指示，兼容不完美的自动共指。
+
+第二阶段用二元交叉熵同时监督聚合后的最终预测与过滤后的个体预测：
+\begin{equation}
+  \mathcal{L}_{\mathrm{Stage2}} = \mathcal{L}_{\mathrm{BCE}}(\hat{p}, y) + \eta\,\mathcal{L}_{\mathrm{BCE}}(p^{\mathrm{fused}}, y).
+\end{equation}
+
+% ==================== 四、训练策略与实现细节 ====================
+\section{训练策略与实现细节}
+
+\subsection{实验环境}
+
+全部实验在单卡 NVIDIA A100 / RTX 4090 上完成，基于 PyTorch 与 HuggingFace Transformers 实现，图神经网络分支（SEAL 与 AUX）用 PyTorch Geometric（PyG）构建。第一阶段主干编码器统一使用 \texttt{roberta-large}（隐藏维度 1024），与 iLIF、DiffusECI、NCHM 等基线保持一致。
+
+\subsection{超参数配置}
+
+表~\ref{tab:hyperparams} 汇总了两阶段的训练配置。两阶段都用 AdamW 优化器和线性预热衰减。针对类别不平衡，决策阈值 $\tau$ 按 Lipton 等（2014）的结论\cite{lipton2014threshold}，只在验证集上取使 F1 最大的阈值 $\tau^* \approx \mathrm{F1}^*_{\mathrm{DEV}}/2$，然后固定用于测试集。
+
+\begin{table}[htbp]
+  \centering
+  \caption{ACES 两阶段训练配置}
+  \label{tab:hyperparams}
+  \footnotesize\setlength{\tabcolsep}{4.2pt}
+  \begin{tabular}{@{}lll@{}}
+    \toprule
+    \textbf{阶段} & \textbf{配置项} & \textbf{取值} \\
+    \midrule
+    \multirow{5}{*}{第一阶段（LE-PES）}
+      & 预训练编码器 & \texttt{roberta-large}（24 层，隐藏维度 1024） \\
+      & 优化器与学习率 & AdamW，编码器 $1\times 10^{-5}$，分类头 $5\times 10^{-5}$，权重衰减 0.01 \\
+      & 训练轮数与批大小 & ESL 10 epochs / MAVEN-ERE 6 epochs，梯度累积等效批大小 16 \\
+      & 一致性损失权重 $\beta$ & 0.5（单向 stop-gradient KL 散度） \\
+      & 改写数据 & 训练文档句级因果保持改写（验证/测试集保持原文） \\
+    \midrule
+    \multirow{5}{*}{第二阶段（过滤 + 聚合）}
+      & SEAL / AUX 图结构 & 2 层 GCN / R-GCN，隐藏维度 256，Dropout 0.3 \\
+      & 优化器与学习率 & AdamW，学习率 $5\times 10^{-4}$，训练 25 epochs，按验证 F1 早停 \\
+      & Logit 融合 & BASE / SEAL / AUX 等权平均（各 $1/3$） \\
+      & 聚合参数 & 幂次 $r=6$，句内权重 $\alpha=4$，混合系数 $\lambda=0.8$（或 1.0） \\
+      & 推理阈值 & 由验证集最优 F1 确定（ESL 典型值 $\tau \approx 0.30$） \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{评测协议}
+
+在 EventStoryLine v0.9 上沿用领域通行的 5 折交叉验证：前 20 个新闻主题分 5 折轮流测试，最后 2 个主题作为独立验证集用于模型选择与阈值确定；最终报告 5 个随机种子（seed 41--45）的测试集均值与标准差，同时给出验证集（DEV）与测试集（TEST）结果。在 MAVEN-ERE 上使用官方文档划分，在全部候选事件对（测试集不做过采样）上报告 Precision、Recall 与 F1。
+
+% ==================== 五、实验结果与分析 ====================
+\section{实验结果与分析}
+
+\subsection{EventStoryLine 主实验}
+
+表~\ref{tab:main_esl} 对比了 ACES 与 ESL 上 11 个代表性基线，覆盖句法约束、语义图、事件对图、扩散降噪、超图等路线。
+
+\begin{table}[htbp]
+  \centering
+  \caption{EventStoryLine v0.9 主实验结果（\%, 句内 / 跨句 / 总体 F1）}
+  \label{tab:main_esl}
+  \footnotesize\setlength{\tabcolsep}{4.2pt}
+  \begin{tabular}{@{}llccccc@{}}
+    \toprule
+    \textbf{模型} & \textbf{技术路线} & \textbf{句内 F1} & \textbf{跨句 F1} & \textbf{总体 P} & \textbf{总体 R} & \textbf{总体 F1} \\
+    \midrule
+    ILP \cite{gao2019ilp} & 整数线性规划约束 & 44.6 & 40.6 & 37.4 & 55.8 & 41.9 \\
+    RichGCN \cite{phu2021richgcn} & 文档多关系图卷积 & 55.2 & 42.2 & 42.6 & 51.3 & 46.6 \\
+    ERGO \cite{chen2022ergo} & 事件对关系图 Transformer & 59.0 & 45.8 & 48.6 & 53.4 & 48.1 \\
+    CHEER \cite{chen2023cheer} & 中心性异质图推理 & 62.6 & 48.4 & 49.7 & 53.3 & 51.4 \\
+    PPAT \cite{liu2023ppat} & 渐进式图成对注意力 & 65.3 & 52.0 & 54.0 & 59.1 & 56.4 \\
+    iLIF \cite{liu2024ilif} & 迭代有向因果图 & 71.2 & 59.1 & 61.3 & 63.8 & 62.5 \\
+    DiffusECI \cite{man2024diffus} & 扩散模型上下文降噪 & 71.4 & 60.9 & 64.2 & 62.9 & 63.5 \\
+    NCHM+ \cite{xiang2025nchm} & 因果超图 + 人工共指 & 68.5 & 61.9 & 65.1 & 63.0 & 64.0 \\
+    SVRECI (2026) & 语义变分推理 & 71.9 & 61.9 & 63.2 & 67.0 & 65.0 \\
+    CogECI (2026) & 认知多跳推理 & \textbf{78.3} & 60.6 & 67.4 & 65.7 & 66.5 \\
+    \midrule
+    ACES（纯聚合 $\lambda=1.0$） & 改写一致 + 过滤 + 纯聚合 & 69.70 & 68.62 & 70.28 & 67.49 & 69.06 ± 0.96 \\
+    \textbf{ACES（残差融合 $\lambda=0.8$）} & \textbf{改写一致 + 过滤 + 残差聚合} & 70.12 & \textbf{68.78} & \textbf{70.65} & \textbf{68.02} & \textbf{69.30 ± 0.81} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+结果有三点值得说明：
+\begin{enumerate}
+  \item \textbf{总体指标领先}：ACES（$\lambda=0.8$，5 个种子均值）在 ESL 测试集上总体 F1 为 69.30\% $\pm$ 0.81\%（对应 DEV F1 为 66.05\%），比采用人工共指的超图基线 NCHM+（64.0\%）高 5.30 个百分点，比 2026 年的 CogECI（66.5\%）高 2.80 个百分点。
+  \item \textbf{句内与跨句的差距明显缩小}：以往的强基线在 ESL 上普遍是“句内高、跨句低”，例如 CogECI 句内 78.3\%、跨句 60.6\%，相差 17.7 个百分点；DiffusECI 相差 10.5 个百分点。ACES 的跨句 F1 为 68.78\%，比 NCHM+ 与 SVRECI（均为 61.9\%）高 6.88 个百分点，句内与跨句的差距缩小到 1.34 个百分点。
+  \item \textbf{精确率与召回率同时提升}：总体精确率 70.65\%、召回率 68.02\%，说明提升不是靠牺牲精确率换召回，过滤与聚合这两步是配合的。
+\end{enumerate}
+
+\subsection{组件消融与共指使用方式对比}
+
+为了看清每项设计的边际贡献，表~\ref{tab:ablation} 与图~\ref{fig:ablation_coref} 给出单种子（seed 41）5 折交叉验证下的逐层消融，以及在相同人工共指信息下不同使用方式的对比。
+
+\begin{table}[htbp]
+  \centering
+  \caption{逐层组件消融与共指信息使用层级对比（ESL 5 折，seed 41, \%）}
+  \label{tab:ablation}
+  \footnotesize\setlength{\tabcolsep}{4.2pt}
+  \begin{tabular}{@{}llccc@{}}
+    \toprule
+    \textbf{实验维度} & \textbf{模型配置} & \textbf{句内 F1} & \textbf{跨句 F1} & \textbf{总体 F1} \\
+    \midrule
+    \multirow{4}{*}{逐层组件消融}
+      & 基础识别器（Prompt + RoBERTa-large） & 66.58 & 61.86 & 63.39 \\
+      & \quad + 离线 LLM 因果保持改写 & 68.88 & 63.46 & 65.25（+1.86） \\
+      & \quad + 单向 stop-gradient KL 一致性 & 68.95 & 65.20 & 66.43（+1.18） \\
+      & \quad + 多源证据过滤与 Transfer 聚合（完整 ACES） & \textbf{69.44} & \textbf{69.37} & \textbf{69.48（+3.05）} \\
+    \midrule
+    \multirow{6}{*}{共指使用方式}
+      & （1）不用共指（基础 + 改写 + SEAL + AUX） & 67.74 & 61.59 & 63.63 \\
+      & （2）仅作 AUX 静态图边（传统图方法） & 67.81 & 62.07 & 63.95（+0.32） \\
+      & （3）仅作训练期 KL 一致性约束 & 68.83 & 64.50 & 65.98（+2.35） \\
+      & （4）仅作推理期组内 Transfer 聚合 & 68.58 & 66.10 & 66.97（+3.34） \\
+      & （5）训练期一致性 + 推理期聚合（ACES） & 69.44 & \textbf{69.37} & 69.48（+5.85） \\
+      & （6）在（5）基础上再叠加静态共指图边 & \textbf{69.61} & 69.34 & \textbf{69.49（+5.86）} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.96\textwidth]{proj_ablation_coref.pdf}
+  \caption{消融与共指机制对比：（a）四级逐层消融；（b）相同人工共指信息放在“静态图边 / 训练一致性 / 推理聚合”不同位置时的收益差异。}
+  \label{fig:ablation_coref}
+\end{figure}
+
+\begin{itemize}
+  \item \textbf{每个组件都有正贡献}：从 63.39\% 的基础识别器出发，加入因果保持改写贡献 +1.86（句内先提升 +2.30），引入 KL 一致性再增 +1.18（跨句 +1.74），最后加上多源过滤与 Transfer 聚合再提升 +3.05（跨句 +4.17），相对基础识别器的跨句累计提升 7.51 个百分点。
+  \item \textbf{传统图方法没有用好共指}：图~\ref{fig:ablation_coref}(b) 显示，把同样的共指标注作为静态边加入 AUX 图，总体 F1 只提高 0.32（63.63\% $\rightarrow$ 63.95\%）；改为训练期分布一致性约束、推理期加权幂平均聚合后，收益分别是 +2.35 和 +3.34，两者合起来达到 +5.85。此时再叠加静态共指边只增加 0.01，说明这部分信息已被覆盖。
+\end{itemize}
+
+\subsection{表面词捷径的检出与破解}
+\label{sec:shortcut}
+
+为了检验 ACES 是真的削弱了表面词捷径，而不只是在高频词对上过拟合，我们设计了两组互补的诊断实验（表~\ref{tab:shortcut} 与图~\ref{fig:shortcut}）：
+
+\begin{enumerate}
+  \item \textbf{纯词先验探针}：只统计训练集中无序触发词元对 $(\text{lemma}_1, \text{lemma}_2)$ 的历史因果频率作为预测分，完全不读文本。在 ESL 折 2 测试集上，这个极简的分词统计取得 77.2\% 的 ROC-AUC，说明表面词捷径确实存在且强度很高。
+  \item \textbf{按训练词对共现次数分层（全 5 折）}：把测试事件对按触发词对在训练集中的共现次数分为“0 次（完全未见，占 59.1\%，$n=28,315$）”“1 次”“2--3 次”“4+ 次”四档。
+  \item \textbf{逆向先验与未见词压力测试（折 2）}：抽取两类困难样本——“训练集中出现过但恒为非因果、测试集中翻转为因果”的逆向先验正例（$n=3,594$，含 117 个正例），以及触发词完全未在训练集出现过的未见词子集（$n=186$）。
+\end{enumerate}
+
+\begin{table}[htbp]
+  \centering
+  \caption{表面词捷径分层验证（按训练词对共现次数与逆向先验子集拆分，\%）}
+  \label{tab:shortcut}
+  \footnotesize\setlength{\tabcolsep}{3.5pt}
+  \begin{tabular}{@{}lcccc@{}}
+    \toprule
+    \textbf{分层子集（测试样本数）} & \textbf{指标} & \textbf{仅改写 (K0)} & \textbf{+ KL 一致性 (K1)} & \textbf{ACES 完整模型} \\
+    \midrule
+    \textbf{0 次共现 / 未见词对}（$n=28,315$，59.1\%） & F1 & 56.99 & 60.37（+3.38） & \textbf{63.18（+6.19）} \\
+    1 次共现词对 & F1 & 67.79 & 68.34（+0.55） & \textbf{73.14（+5.35）} \\
+    2--3 次共现词对 & F1 & 71.16 & 72.54（+1.38） & \textbf{75.90（+4.74）} \\
+    4+ 次高频共现词对 & F1 & 70.39 & 74.42（+4.03） & \textbf{76.28（+5.89）} \\
+    \midrule
+    折 2：训练恒非因果 $\rightarrow$ 测试因果（逆向先验） & TPR / AUC & 23.1 / 84.3 & \textbf{33.3（+10.2）} / \textbf{88.0} & -- \\
+    折 2：完全未见触发词正例（$n=186$） & TPR & 55.6 & \textbf{77.8（+22.2）} & -- \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.96\textwidth]{proj_shortcut.pdf}
+  \caption{语义捷径诊断：（a）按训练词对共现次数拆分的 F1 增益，未见词对上 ACES 提升最大（+6.19）；（b）折 2 的逆向先验与完全未见词子集上，KL 一致性明显提高因果召回率。}
+  \label{fig:shortcut}
+\end{figure}
+
+结果与我们的预期一致：在占测试集近六成的\textbf{完全未见词对}上，只加入单向 KL 一致性就使 F1 提高 3.38 个百分点，完整 ACES 提高 6.19 个百分点；在最苛刻的“训练恒非因果”逆向先验子集上，一致性约束把召回率从 23.1\% 提高到 33.3\%（+10.2 个百分点，AUC 从 84.3\% 到 88.0\%），完全未见词召回率从 55.6\% 提高到 77.8\%。
+
+\subsection{表示空间的几何变化}
+
+为了看清编码器内部发生了什么，我们取 ESL 折 2 上“基础识别器”“仅加改写”“加改写与一致性”三个模型最后一层的事件对特征，计算沿线性判别方向的投影密度（图~\ref{fig:rep_density}）和四项几何指标。
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{rep_density_zh.pdf}
+  \caption{三组模型在事件对表示空间沿线性判别方向的一维投影密度（ESL 折 2）：加入改写拉开类间中心距，叠加一致性损失后类内更紧、跨提及预测更一致。}
+  \label{fig:rep_density}
+\end{figure}
+
+\begin{enumerate}
+  \item \textbf{仅加改写（中图）：类间距变大，但组内仍有分歧}。相比基础识别器（Cohen's $d = 1.96$，类间投影间距 0.136，Fisher 判别比 $J = 0.03762$），加入改写后类间中心距增到 0.251（$d = 2.15$，$J$ 升到 0.09380）。不过改写只扩大了词汇多样性，没有加组内对齐约束，同一共指组内不同提及对的预测矛盾率从 14.85\% 上升到 20.61\%。
+  \item \textbf{叠加 KL 一致性（右图）：类内方差明显压缩}。引入单向 KL 一致性后，中心间距为 0.204，因果正例沿判别轴的投影标准差下降 40.5\%，整体类内离散度收紧 37.5\%，Fisher 判别比 $J$ 升到 0.11824（为基础识别器的 3.14 倍），线性探针 ROC-AUC 从 92.99\% 升到 95.76\%；组内预测矛盾率降到 11.52\%，经第二阶段聚合后进一步降到 4.55\%。
+\end{enumerate}
+
+这组结果也解释了为什么“改写”和“一致性”要成对出现：改写把不同词汇推入更宽的语义空间以削弱词面记忆，一致性损失再把同一因果关系的多种表达拉回低方差流形。
+
+\subsection{第二阶段“先过滤、后恢复”的分工}
+
+图~\ref{fig:filter_recover} 拆解了第二阶段中多源过滤（SEAL + AUX）与组内聚合（Transfer）的关系。
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.96\textwidth]{proj_filter_recover.pdf}
+  \caption{第二阶段的分工：（a）只用 Transfer 召回高但精确率低，只用 SEAL+AUX 精确率高但召回下降，两者串联后跨句 P/R/F1 均占优；（b）Transfer 带来 202 个净正确判定。}
+  \label{fig:filter_recover}
+\end{figure}
+
+\begin{itemize}
+  \item 跳过图证据过滤、直接做 \texttt{BASE + Transfer}，跨句召回率可达 76.70\%，但未过滤的误报高分随共指组扩散，精确率降到 58.86\%，跨句 F1 只有 66.23\%；
+  \item 只做多源过滤 \texttt{BASE + SEAL + AUX} 而不聚合，跨句精确率升到 70.07\%，但部分弱信号被保守压低，召回率回落到 60.16\%（F1 = 64.50\%）；
+  \item 两者串联时，SEAL 与 AUX 先把虚假高分挡在聚合之外，Transfer 再把干净的强信号分给弱信号提及对，跨句精确率 71.06\%、召回率 68.00\%、F1 69.37\%。图~\ref{fig:filter_recover}(b) 统计显示，Transfer 找回 303 个真正例（FN 同步减少 303），新增 101 个假正例，净增 202 个正确判定。
+\end{itemize}
+
+\subsection{超参数敏感性}
+
+图~\ref{fig:sensitivity} 给出第二阶段四个关键参数——决策阈值 $\tau$、混合权重 $\lambda$、幂次 $r$ 与句内权重 $\alpha$——在 ESL 5 折测试集上的变化。
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{proj_sensitivity.pdf}
+  \caption{第二阶段四个超参数的敏感性曲线（虚线与红圈为默认配置）：混合权重、幂次与句内权重在较宽区间内变化平缓。}
+  \label{fig:sensitivity}
+\end{figure}
+
+$\lambda \in [0.6, 1.0]$、$r \in [2, 12]$、$\alpha \in [2, 8]$ 都是较宽的平台区间，TEST F1 稳定在 68.7\%--69.3\%，不需要针对测试集细调；只有与类别不平衡直接相关的 $\tau$ 呈明显单峰，而按验证集最优 F1 选取的 $\tau^* \approx 0.30$ 正好落在峰值附近。
+
+% ==================== 六、跨域泛化与鲁棒性 ====================
+\section{跨域泛化与鲁棒性分析}
+
+\subsection{MAVEN-ERE：负例下采样引起的先验偏移}
+\label{sec:maven}
+
+把 ACES 迁移到 MAVEN-ERE 时，我们先遇到并纠正了一个常见的数据处理问题：\textbf{负例下采样造成的先验偏移（Prior Shift）}。
+
+受显存和训练速度限制，常见脚本会把每篇文档的负例随机下采样到固定上限（例如最多保留 60 个）。统计显示，这样会把训练集正例率抬到 25.4\%，而官方测试集真实正例率只有 4.44\%（相差近 6 倍）。如果仍用 0.50 阈值推理，模型输出的概率整体偏高，误报很多，F1 掉到 49.4\%--55.9\%。
+
+取消训练负例下采样、改用\textbf{全量负例}对齐测试集先验后，表~\ref{tab:maven_res} 给出三随机种子（seed 41--43）的迁移结果。
+
+\begin{table}[htbp]
+  \centering
+  \caption{MAVEN-ERE 跨域迁移结果（全量负例与下采样对比，\%）}
+  \label{tab:maven_res}
+  \footnotesize\setlength{\tabcolsep}{4.2pt}
+  \begin{tabular}{@{}lcccc@{}}
+    \toprule
+    \textbf{训练配置} & \textbf{训练正例率} & \textbf{DEV F1} & \textbf{TEST F1（均值）} & \textbf{最优种子 TEST F1} \\
+    \midrule
+    60 负例下采样（固定阈值 0.50） & 25.4\% & -- & 49.4--55.9 & 55.9 \\
+    \textbf{全量负例：第一阶段 LE-PES（3 种子）} & \textbf{4.44\%} & \textbf{62.87} & \textbf{62.14} & \textbf{63.21（seed 43）} \\
+    全量负例：第二阶段（含 Transfer 聚合） & 4.44\% & 61.52 & 60.94 & -- \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+这一结果说明两点。第一，消除先验偏移后，第一阶段 LE-PES 在 MAVEN-ERE 全量负例上取得 62.14\% 的测试 F1（单种子最高 63.21\%），说明 Cloze Prompt 加改写一致性在维基域同样有效。第二，第二阶段聚合在 MAVEN-ERE 上回落约 1.2 个百分点（62.14\% $\rightarrow$ 60.94\%），这与第 2.1 节的数据统计一致：维基文档中多提及事件只占 3.6\%，且 60.7\% 是同词复现，缺少新闻报道中“句内强信号 $\rightarrow$ 跨句弱信号”的互补结构，此时聚合带来的误报扩散超过了共指带来的召回收益。所以在实际应用中，应根据目标语料的共指密度决定是否启用第二阶段聚合。
+
+\subsection{不使用人工共指时的表现}
+
+实际系统通常拿不到人工共标的共指。为了检验脱离人工共指后的可用性，在不接触 ESL 测试集共指标签的条件下，我们接入 5 套外部自动共指预测器（含硬聚类与软概率矩阵），在同一基线（\texttt{T0\_SA}，TEST F1 = 65.98\%）上比较 \textbf{Hard Transfer} 与 \textbf{Soft Transfer}（表~\ref{tab:pred_coref}）。
+
+\begin{table}[htbp]
+  \centering
+  \caption{五套自动共指预测器的对比（ESL 5 折，\%）}
+  \label{tab:pred_coref}
+  \footnotesize\setlength{\tabcolsep}{4.2pt}
+  \begin{tabular}{@{}lcccc@{}}
+    \toprule
+    \textbf{共指来源与聚合方式} & \textbf{TEST F1} & \textbf{相对基线} & \textbf{跨词共指召回率} & \textbf{占金标增益比例} \\
+    \midrule
+    无聚合基线（\texttt{T0\_SA}） & 65.98 & -- & -- & 0\% \\
+    自动共指 v3（Hard Transfer） & 65.78 & $-$0.20 & 30.3\% & 负增益（错聚类误传） \\
+    自动共指 v4 DeBERTa（Soft Transfer） & 66.06 & +0.08 & 34.8\% & 约 3\% \\
+    自动共指 v4 Meta-LR（Soft Transfer） & 66.34 & +0.36 & 38.2\% & 约 13\% \\
+    自动共指 v4 NLI-Ensemble（Soft Transfer） & 66.42 & +0.44 & 40.5\% & 约 16\% \\
+    \textbf{自动共指 v3（Soft Transfer）} & \textbf{66.46} & \textbf{+0.48} & \textbf{41.1\%} & \textbf{约 17--20\%} \\
+    \midrule
+    参考上限：人工金标共指（Gold Transfer） & 68.82 & +2.84 & 100.0\% & 100\% \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+表~\ref{tab:pred_coref} 给出一条明确的工程边界：硬切分的 Hard Transfer 对共指误连很敏感，在噪声聚类下反而掉 0.20；改为按连续共指概率加权的 \textbf{Soft Transfer} 后，四套预测器都转为正收益（最高 +0.48，达到 66.46\%），约兑现金标共指增益的 17\%--20\%。进一步看召回率可以发现，外部共指器的主要问题是\textbf{跨词元共指召回率偏低（30.3\%--41.1\%）}：它们容易把相同词元（如 \emph{killed} 与 \emph{killed}）连在一起，却常漏掉真正提供跨句互补的异词共指对（如 \emph{killed} 与 \emph{died}、\emph{nabs} 与 \emph{apprehending}）。这一点也指明了后续应当与上游事件共指消解联合优化。
+
+\subsection{按信号强弱分层的收益与误报代价}
+
+为了评估 Transfer 在不同结构样本上的收益与风险，我们把 ESL 全部测试事件对按自身信号强弱和共指组结构分成三个互不相交的层级（表~\ref{tab:strata}）。
+
+\begin{table}[htbp]
+  \centering
+  \caption{按共指组信号结构拆分的召回收益与误报率（ESL 5 折，\%）}
+  \label{tab:strata}
+  \footnotesize\setlength{\tabcolsep}{4.2pt}
+  \begin{tabular}{@{}lrrrrr@{}}
+    \toprule
+    \textbf{样本分层} & \textbf{正例 / 负例数} & \textbf{基础召回} & \textbf{+一致性召回} & \textbf{ACES 召回} & \textbf{ACES 误报率} \\
+    \midrule
+    弱信号 + 同组存在强信号共指对 & 407 / 444 & 11.3 & 30.2 & \textbf{77.1（+65.8）} & 52.3（初始 13.5） \\
+    弱信号 + 同组无强信号共指对 & 1,205 / 18,832 & 10.4 & 11.1 & 10.8 & \textbf{1.1（极低）} \\
+    单提及事件对（Singleton） & 651 / 22,664 & 41.6 & \textbf{51.5} & 50.7 & \textbf{1.3（极低）} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{enumerate}
+  \item \textbf{收益集中的分层（弱信号 + 同组存在强信号）}：这是 Transfer 主要起作用的地方，共 407 个正例、444 个负例，ACES 把召回率从基础模型的 11.3\% 提高到 77.1\%（+65.8 个百分点）。同一分层因负例基数小且组内含有误报强信号，误报率也升到 52.3\%，但其绝对负例数量很少，净收益仍远大于误报增量。
+  \item \textbf{背景样本基本不受影响（无强信号组与 Singleton）}：这两个分层合计 41,496 个负例，占全部负例的 98\% 以上，ACES 的误报率控制在 1.1\%--1.3\%。Singleton 上得益于第一阶段的改写与一致性训练，召回率仍比基础模型高 9.1 个百分点（41.6\% $\rightarrow$ 50.7\%）。
+  \item \textbf{仍然存在的短板}：第二行“弱信号 + 同组无强信号”包含 1,205 个真实跨句正例，由于整组缺乏句内强信号锚点，召回率仍停留在 10.8\%，这部分需要外部常识或多跳因果链推理来补。
+\end{enumerate}
+
+% ==================== 七、案例分析 ====================
+\section{案例分析与错误分析}
+
+只看数字不够直观。结合图~\ref{fig:cases} 的概率变化轨迹，下面从 ESL 测试集（seed 41，折 2）中取 8 条真实新闻原句，分别说明 ACES 起作用的机制和三类失效情况。
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.98\textwidth]{proj_cases.pdf}
+  \caption{案例概率演化：（a）五类正向案例从基础模型到完整 ACES 的变化；（b）三类失败案例在聚合前后的变化。}
+  \label{fig:cases}
+\end{figure}
+
+\subsection{五类正向案例}
+
+\begin{enumerate}
+  \item \textbf{案例 1（逐步纠正，文档 \texttt{12\_3}，亚丁湾反海盗报道，真值：因果）}：
+  \begin{quote}\small\itshape
+    \textbf{[S1]} Indian Navy foils attack in Gulf of Aden, \textbf{nabs} 26 pirates.\\
+    \textbf{[S3]} Indian Navy patrolling the Gulf of Aden yesterday \textbf{thwarted} a multi-boat attack by sea brigands on merchant vessels, apprehending 26 Somali pirates and confiscating arms and ammunition...
+  \end{quote}
+  \emph{分析}：目标对 \emph{(nabs, thwarted)} 跨两句且用词不同（S1 的 \emph{foils} 与 S3 的 \emph{thwarted} 共指，\emph{nabs} 与 \emph{apprehending} 共指）。基础模型没见过该词对共现，只给 0.009；经改写升到 0.225，经 KL 一致性升到 0.690；最后由 S1 句内强信号 \emph{(foils, nabs)} 聚合到 \textbf{0.950}。
+
+  \item \textbf{案例 2（靠一致性恢复，文档 \texttt{8\_9}，雅典银行纵火事件，真值：因果）}：
+  \begin{quote}\small\itshape
+    \textbf{[S1]} Greek Prime Minister Calls Bank Workers' Riot \textbf{Deaths} ``Murder''.\\
+    \textbf{[S3]} The Greek prime minister has denounced what he called the ``murder'' of three bank workers \textbf{killed} when the building they were in was torched during protests in Athens against harsh new austerity measures.
+  \end{quote}
+  \emph{分析}：目标对 \emph{(Deaths, killed)} 在基础模型（0.173）和仅改写模型（0.035）上都漏判；加入 KL 一致性后，模型把 S3 中清晰的语境逻辑对齐到该组，概率升到 0.991，ACES 最终判正（0.548 > $\tau_2=0.30$）。
+
+  \item \textbf{案例 3（Transfer 跨句迁移，文档 \texttt{8\_1}，希腊反紧缩冲突，真值：因果）}：
+  \begin{quote}\small\itshape
+    \textbf{[S3]} A firebomb attack on a bank in Greece killed at least three people today as police \textbf{fought} pitched battles with striking protesters furious at brutal budget cuts...\\
+    \textbf{[S4]} Hooded youths hurled petrol bombs at stores and businesses in the centre of the capital, Athens, and demonstrators tried to storm parliament during the general strike, as the \textbf{rioting} spread to the northern city of Thessaloniki.
+  \end{quote}
+  \emph{分析}：\emph{(fought, rioting)} 分别藏在两个长复合句里，第一阶段三个模型最高只给 0.067；同组中存在显式句内共指强信号，经 Transfer 聚合后概率升到 \textbf{0.920}，挽回了这条跨句漏报。
+
+  \item \textbf{案例 4（远距隐式因果，文档 \texttt{13\_14}，佩林奶品厂纵火丑闻，真值：因果）}：
+  \begin{quote}\small\itshape
+    \textbf{[S26]} As many of you undoubtedly know there was a rather suspicious fire that \textbf{burned} the old Matanuska Maid Creamery to the ground.\\
+    \textbf{[S28]} If you are new to this particular Palin \textbf{scandal} there is no better place to catch up then over at Andrew Halcro's now defunct blog.
+  \end{quote}
+  \emph{分析}：\emph{burned} 与 \emph{scandal} 在字面上没有直接的词典因果联系，前三个阶段打分几乎为零（0.022 / 0.000 / 0.005）；借助文档前面段落已建立的“火灾 $\rightarrow$ 丑闻”共指强信号，ACES 把跨句概率恢复到 \textbf{0.963}。
+
+  \item \textbf{案例 5（压住高频词造成的困难负例，文档 \texttt{16\_2}，帮派凶杀案起诉，真值：非因果）}：
+  \begin{quote}\small\itshape
+    \textbf{[S3]} Add'l Horrific Charges; D.A. Will Now Seek \textbf{Death} Penalty.\\
+    \textbf{[S6]} The District Attorney's office says in a release that the jury found Jose Luis Orozco, 29, \textbf{guilty} of 1st degree murder, attempted murder and posession of a firearm by a felon.
+  \end{quote}
+  \emph{分析}：\emph{Death} 与 \emph{guilty} 在司法新闻中经常共现，基础模型给出 0.974 的误报分，仅改写的模型仍有 0.929；加入 KL 一致性后回落到 0.567，再经第二阶段图过滤与聚合压到 \textbf{0.192}，成功排除这条假阳性。
+\end{enumerate}
+
+\subsection{三类失败情形}
+
+我们同样分析了图~\ref{fig:cases}(b) 中 ACES 仍然判断错误的三类样本：
+\begin{enumerate}
+  \item \textbf{情形 A：错误强信号沿共指扩散（文档 \texttt{16\_2}，\emph{Convicted} — \emph{shot}，真值：非因果，0.182 $\rightarrow$ 0.412）}：
+  \begin{quote}\small\itshape
+    \textbf{[S1]} Hawaiian Gardens Gangmember \textbf{Convicted} Of Murdering Lakewood Stn. Sheriff's Deputy Jerry Ortiz.\\
+    \textbf{[S14]} Orozco was also convicted of the June 20, 2005 attempted murder of a man \textbf{shot} in the back while doing yard work at a home in the 22000 block of Joliet Avenue...
+  \end{quote}
+  \emph{原因}：S1 说的是“谋杀副警长被定罪”，S14 是另一起路人中枪的未遂案，细粒度指代边界不清；同组另一对 \emph{convicted} 提及获得较高误报分，经 Transfer 扩散后把原本正确的 0.182 拉过阈值 0.30，变成 0.412。
+  \item \textbf{情形 B：整组没有强信号（文档 \texttt{12\_3}，\emph{foils} — \emph{confiscating}，真值：因果，0.195 $\rightarrow$ 0.149）}：
+  \emph{原因}：亚丁湾反海盗报道中，“挫败袭击 \emph{foils}”与“缴获武器 \emph{confiscating}”确有因果联系，但整组共指提及里没有一个是显式强信号，聚合无从借力。
+  \item \textbf{情形 C：多义词与阈值边缘（文档 \texttt{7\_7}，拳击赛报道，\emph{stops} — \emph{execution}，真值：因果，0.307 $\rightarrow$ 0.296）}：
+  \begin{quote}\small\itshape
+    \textbf{[S2]} Wladimir Klitschko \textbf{stops} Tony Thompson in 6 with efficient \textbf{execution}.
+  \end{quote}
+  \emph{原因}：\emph{execution} 在体育语境里指“战术执行”，不是新闻中常见的“处决”，个体打分本来就在 0.307 附近，被同组低分轻微拉低到 0.296，造成漏报。
+\end{enumerate}
+
+表~\ref{tab:error_map} 汇总了三类情形的成因和可能的改进方向。
+
+\begin{table}[htbp]
+  \centering
+  \caption{三类失败情形的成因与改进方向}
+  \label{tab:error_map}
+  \footnotesize\setlength{\tabcolsep}{4.2pt}
+  \begin{tabularx}{\textwidth}{@{}lllX@{}}
+    \toprule
+    \textbf{失败情形} & \textbf{代表样本} & \textbf{根本原因} & \textbf{改进方向} \\
+    \midrule
+    错误强信号扩散 & \texttt{16\_2} \emph{(Convicted, shot)} & 同组有未过滤的高分误报，共指切分过细 & 引入不确定性或熵加权聚合，降低高不确定性锚点的扩散权重 \\
+    缺强信号共指对 & \texttt{12\_3} \emph{(foils, confiscating)} & 整组无显式局部线索，缺少跨句常识桥接 & 用离线 LLM 的背景因果知识（如 LKCER）补足无锚点组 \\
+    多义词阈值边缘 & \texttt{7\_7} \emph{(stops, execution)} & 领域多义词导致个体置信度贴近阈值 & 加入领域语义消歧与上下文自适应阈值校准 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+% ==================== 八、局限性、改进方向与复现说明 ====================
+\section{局限性与改进方向}
+
+\subsection{方法的适用边界}
+
+综合两个语料和多组鲁棒性实验，ACES 的适用边界可以归结为三点：
+\begin{enumerate}
+  \item \textbf{依赖语料的共指密度}：第二阶段 Transfer 的增益取决于文档中是否存在“多提及 + 跨词共指 + 句内强信号锚点”的结构。新闻语料（ESL）中这种结构很普遍（带来 +3.05 总体与 +4.17 跨句提升）；在高度浓缩的维基综述（MAVEN-ERE，多提及事件仅 3.6\%）中，则应只启用第一阶段，关闭第二阶段聚合。
+  \item \textbf{上游自动共指的跨词召回首限}：没有人工共指时，Soft Transfer 能稳定提供 +0.48 的增益，但受限于现有自动共指系统 30\%--41\% 的跨词召回率，距离金标上限（+2.84）仍有差距。
+  \item \textbf{离线改写的预处理开销}：LLM 改写是一次性离线处理，推理阶段没有额外延迟，但在超大规模新领域语料上仍需要一定的生成与跨度校验成本。
+\end{enumerate}
+
+\subsection{后续工作}
+
+针对上述边界，下一步可以从三个方向推进：一是构建面向跨词同义事件提及的轻量共指预测器，并与 Soft Transfer 联合微调，打通无金标共指的链路；二是把“不确定性感知的组内聚合”与 LLM 背景因果知识结合，针对“缺强信号共指对”的 1,205 个漏报；三是设计共指密度门控，让模型在新闻与百科混合文档中自动调节聚合权重 $\lambda$。
+
+\subsection{代码结构与复现}
+
+全部源码、数据预处理脚本、两阶段训练与评估流水线、分析画图脚本已整理在仓库中，目录结构如下：
+
+\begin{lstlisting}[language=bash]
+ACES-ECI/
+|-- data/
+|   |-- database/                 # EventStoryLine v0.9 原始 5 折预处理数据
+|   |-- database_llmaug/          # 离线 LLM 因果保持改写训练集
+|   |-- database_eda_equal/       # 受限 EDA-SR 对照增强集
+|   +-- maven_ere_causal/         # MAVEN-ERE 全量负例预处理数据
+|-- stage1_lepes/
+|   |-- train_lepes.py            # 第一阶段 Cloze Prompt + stop-gradient KL 一致性训练
+|   +-- export_stage1_cache.py    # 导出冻结基础 Logit 与节点表示缓存
+|-- stage2_aces/
+|   |-- seal_aux_transfer.py      # 第二阶段 SEAL + AUX 多源过滤与加权幂平均聚合
+|   +-- eval_pred_coref.py        # 自动预测共指 Hard/Soft Transfer 评测
++-- analysis/
+    |-- shortcut_diagnosis.py     # 词先验探针、共现次数分层与逆向先验诊断
+    +-- repr_geometry.py          # 表示空间判别投影、Fisher 判别比与线性探针
+\end{lstlisting}
+
+以 ESL 第 2 折、随机种子 41 为例，两阶段复现命令如下：
+
+\begin{lstlisting}[language=bash]
+# 1. 第一阶段：基于因果保持改写与单向 stop-gradient KL 一致性训练基础识别器
+python stage1_lepes/train_lepes.py \
+  --data_dir data/database_llmaug --fold 2 --seed 41 \
+  --model_name roberta-large --kl_weight 0.5 --epochs 10 \
+  --output_dir outputs/stage1_fold2_s41
+
+# 2. 导出冻结第一阶段的基础打分与事件提及特征缓存
+python stage1_lepes/export_stage1_cache.py \
+  --ckpt outputs/stage1_fold2_s41/best_dev.pt \
+  --data_dir data/database --fold 2 --out_cache outputs/cache_fold2_s41.pt
+
+# 3. 第二阶段：联合训练 SEAL+AUX 多源证据过滤并执行 Transfer 聚合评测
+python stage2_aces/seal_aux_transfer.py \
+  --cache outputs/cache_fold2_s41.pt --fold 2 --seed 41 \
+  --power_r 6 --intra_alpha 4 --mix_lambda 0.8
+\end{lstlisting}
+
+% ==================== 九、总结 ====================
+\section{总结}
+
+本项目围绕文档级事件因果识别，按“数据分布诊断与因果保持改写 $\rightarrow$ 两阶段 ACES 建模与推导 $\rightarrow$ 实验对比、捷径诊断、表示几何分析与跨域边界分析”的顺序完成了一轮完整的建模工作。实验结论集中在两点：
+
+\begin{enumerate}
+  \item \textbf{削弱表面词捷径需要数据视图与表征约束同时作用}：只在原始语料上微调，模型会依赖高频词面偏置（纯词先验即可达 77.2\% AUC），而词典替换既改不动触发词，又容易破坏语境。用离线 LLM 改写补齐占 74.4\% 的单提及跨词平行视角，再在训练期施加单向 stop-gradient KL 一致性损失，Fisher 判别比提升为原来的 3.14 倍，未见词对 F1 提高 6.19 个百分点，逆向先验召回率提高 10.2 个百分点。
+  \item \textbf{利用共指共享信息的关键是先过滤、再聚合}：把共指降格为静态图边只带来 +0.32；先用 SEAL 与 AUX 在 Logit 空间过滤孤立的虚假高分，再用句内加权幂平均聚合把干净的强信号传给跨句弱信号，ESL 总体测试 F1 达到 69.30\% $\pm$ 0.81\%，跨句 F1 达到 68.78\%（比 NCHM+ / SVRECI 高 6.88 个百分点），句内与跨句的差距缩小到 1.34 个百分点。
+\end{enumerate}
+
+后续如果能把高召回的跨词事件共指、不确定性感知的软聚合，以及面向无强锚点组的背景因果知识补全结合起来，文档级事件因果识别在开放域长文档上的可用性还可以进一步提升。
+
+% ==================== 参考文献 ====================
+\begin{thebibliography}{99}
+\small
+\setlength{\itemsep}{0.18em}
+
+\bibitem{cheng2025survey}
+Cheng Q, Zeng Z, Hu X, Si Y, Liu Z. A Survey of Event Causality Identification: Taxonomy, Challenges, Assessment, and Prospects[J]. \emph{ACM Computing Surveys} (arXiv:2411.10371v5), 2025.
+
+\bibitem{caselli2017esl}
+Caselli T, Vossen P. The Event StoryLine Corpus: A New Benchmark for Causal and Temporal Relation Extraction[C]//\emph{ACL Events and Stories in the News Workshop}, 2017: 77--86.
+
+\bibitem{wang2022maven}
+Wang X, Chen Y, Ding N, et al. MAVEN-ERE: A Unified Large-Scale Dataset for Event Coreference, Temporal, Causal, and Subevent Relation Extraction[C]//\emph{EMNLP}, 2022: 926--941.
+
+\bibitem{gao2019ilp}
+Gao L, Choubey P K, Huang R. Modeling Document-level Causal Structures for Event Causal Relation Identification[C]//\emph{NAACL-HLT}, 2019: 1808--1817.
+
+\bibitem{phu2021richgcn}
+Phu M T, Nguyen T H. Graph Convolutional Networks for Event Causality Identification with Rich Document-level Structures[C]//\emph{NAACL-HLT}, 2021: 3480--3490.
+
+\bibitem{chen2022ergo}
+Chen M, Cao Y, Deng K, et al. ERGO: Event Relational Graph Transformer for Document-level Event Causality Identification[C]//\emph{COLING}, 2022: 2118--2128.
+
+\bibitem{mu2023cfeci}
+Mu F, Li W. Enhancing Event Causality Identification with Counterfactual Reasoning[C]//\emph{ACL (Short Papers)}, 2023: 967--975.
+
+\bibitem{chen2023cheer}
+Chen M, Cao Y, Zhang Y, Liu Z. CHEER: Centrality-aware High-order Event Reasoning Network for Document-level Event Causality Identification[C]//\emph{ACL}, 2023: 10804--10816.
+
+\bibitem{liu2023ppat}
+Liu Z, Hu B, Xu Z, Zhang M. PPAT: Progressive Graph Pairwise Attention Network for Event Causality Identification[C]//\emph{IJCAI}, 2023: 5152--5160.
+
+\bibitem{yuan2023sendir}
+Yuan C, Huang H, Cao Y, Wen Y. Discriminative Reasoning with Sparse Event Representation for Document-level Event-Event Relation Extraction[C]//\emph{ACL}, 2023: 16222--16234.
+
+\bibitem{liu2024ilif}
+Liu C, Xiang W, Wang B. Identifying while Learning for Document Event Causality Identification[C]//\emph{ACL (Long Papers)}, 2024: 3815--3827.
+
+\bibitem{man2024diffus}
+Man H, Dernoncourt F, Nguyen T H. Mastering Context-to-Label Representation Transformation for Event Causality Identification with Diffusion Models[C]//\emph{AAAI}, 2024, 38(17): 18752--18760.
+
+\bibitem{xiang2025nchm}
+Xiang W, Liu C, Wang B. Modeling Document Causal Structure with a Hypergraph for Event Causality Identification[J]. \emph{Neural Networks}, 2025.
+
+\bibitem{su2025lkcer}
+Su Y, Zhang H, Zhang G, et al. Enhancing Event Causality Identification with LLM Knowledge and Concept-Level Event Relations[C]//\emph{COLING}, 2025.
+
+\bibitem{zhang2018seal}
+Zhang M, Chen Y. Link Prediction Based on Graph Neural Networks[C]//\emph{NeurIPS}, 2018: 5165--5175.
+
+\bibitem{liu2019roberta}
+Liu Y, Ott M, Goyal N, et al. RoBERTa: A Robustly Optimized BERT Pretraining Approach[J]. \emph{arXiv preprint arXiv:1907.11692}, 2019.
+
+\bibitem{schlichtkrull2018rgcn}
+Schlichtkrull M, Kipf T N, Bloem P, et al. Modeling Relational Data with Graph Convolutional Networks[C]//\emph{ESWC}, 2018: 593--607.
+
+\bibitem{lipton2014threshold}
+Lipton Z C, Elkan C, Naryanaswamy B. Optimal Thresholding of Classifiers to Maximize F1 Measure[C]//\emph{ECML PKDD}, 2014: 225--239.
+
+\bibitem{wei2019eda}
+Wei J, Zou K. EDA: Easy Data Augmentation Techniques for Boosting Performance on Text Classification Tasks[C]//\emph{EMNLP-IJCNLP}, 2019: 6382--6388.
+
+\bibitem{geirhos2020shortcut}
+Geirhos R, Jacobsen J H, Michaelis C, et al. Shortcut Learning in Deep Neural Networks[J]. \emph{Nature Machine Intelligence}, 2020, 2(11): 665--673.
+
+\end{thebibliography}
+
+\end{document}
